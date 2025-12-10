@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0c2461, #1e3799, #4a69bd);
+            padding: 20px;
+            color: #333;
+        }
+        
+        .converter-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .converter-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff3838, #ff9f1a, #32ff7e);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            color: #0c2461;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .converter-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .temperature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        
+        .temperature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .temperature-card.active {
+            border-color: #4a69bd;
+            background-color: #f8f9ff;
+        }
+        
+        .temperature-card.celsius {
+            border-top: 5px solid #ff3838;
+        }
+        
+        .temperature-card.fahrenheit {
+            border-top: 5px solid #ff9f1a;
+        }
+        
+        .temperature-card.kelvin {
+            border-top: 5px solid #32ff7e;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 20px;
+            font-size: 1.8rem;
+            color: white;
+        }
+        
+        .celsius .icon {
+            background: linear-gradient(135deg, #ff3838, #ff7675);
+        }
+        
+        .fahrenheit .icon {
+            background: linear-gradient(135deg, #ff9f1a, #ffaf40);
+        }
+        
+        .kelvin .icon {
+            background: linear-gradient(135deg, #32ff7e, #7efff5);
+        }
+        
+        .unit-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0c2461;
+        }
+        
+        .unit-symbol {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .temperature-input {
+            width: 100%;
+            padding: 18px 20px;
+            padding-right: 70px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s ease;
+            background-color: #f9f9f9;
+        }
+        
+        .temperature-input:focus {
+            border-color: #4a69bd;
+            background-color: white;
+        }
+        
+        .unit-display {
+            position: absolute;
+            right: 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4a69bd;
+        }
+        
+        .temperature-info {
+            background-color: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .temperature-info p {
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+        
+        .temperature-info p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .info-highlight {
+            color: #0c2461;
+            font-weight: 600;
+        }
+        
+        .visualization {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+        }
+        
+        .visualization h3 {
+            color: #0c2461;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .thermometer {
+            height: 30px;
+            background: linear-gradient(90deg, #ff3838, #ff9f1a, #32ff7e);
+            border-radius: 15px;
+            position: relative;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .thermometer-fill {
+            height: 100%;
+            width: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 15px 0 0 15px;
+            transition: width 0.8s ease;
+        }
+        
+        .scale-markers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .comparison {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .comparison-item {
+            text-align: center;
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .comparison-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0c2461;
+        }
+        
+        .comparison-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .footer a {
+            color: #4a69bd;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .converter-container {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .temperature-input {
+                font-size: 1.5rem;
+                padding: 15px;
+                padding-right: 60px;
+            }
+            
+            .unit-display {
+                right: 15px;
+                font-size: 1.3rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .converter-container {
+                padding: 20px;
+            }
+            
+            .converter-box {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="converter-container">
+        <div class="header">
+            <h1><i class="fas fa-thermometer-half"></i> Temperature Converter</h1>
+            <p>Convert between Celsius (°C), Fahrenheit (°F), and Kelvin (K) in real-time. Enter a value in any field to see the equivalent temperatures in all scales.</p>
+        </div>
+        
+        <div class="converter-box">
+            <!-- Celsius Card -->
+            <div class="temperature-card celsius active">
+                <div class="card-header">
+                    <div class="icon">
+                        <i class="fas fa-temperature-low"></i>
+                    </div>
+                    <div>
+                        <div class="unit-name">Celsius</div>
+                        <div class="unit-symbol">°C</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="celsius-input">Celsius Temperature</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="celsius-input" class="temperature-input" placeholder="0" value="0" step="0.1">
+                        <span class="unit-display">°C</span>
+                    </div>
+                </div>
+                <div class="temperature-info">
+                    <p><span class="info-highlight">Water freezes:</span> 0°C</p>
+                    <p><span class="info-highlight">Room temperature:</span> 20-25°C</p>
+                    <p><span class="info-highlight">Water boils:</span> 100°C</p>
+                </div>
+            </div>
+            
+            <!-- Fahrenheit Card -->
+            <div class="temperature-card fahrenheit">
+                <div class="card-header">
+                    <div class="icon">
+                        <i class="fas fa-temperature-high"></i>
+                    </div>
+                    <div>
+                        <div class="unit-name">Fahrenheit</div>
+                        <div class="unit-symbol">°F</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="fahrenheit-input">Fahrenheit Temperature</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="fahrenheit-input" class="temperature-input" placeholder="32" value="32" step="0.1">
+                        <span class="unit-display">°F</span>
+                    </div>
+                </div>
+                <div class="temperature-info">
+                    <p><span class="info-highlight">Water freezes:</span> 32°F</p>
+                    <p><span class="info-highlight">Room temperature:</span> 68-77°F</p>
+                    <p><span class="info-highlight">Water boils:</span> 212°F</p>
+                </div>
+            </div>
+            
+            <!-- Kelvin Card -->
+            <div class="temperature-card kelvin">
+                <div class="card-header">
+                    <div class="icon">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <div>
+                        <div class="unit-name">Kelvin</div>
+                        <div class="unit-symbol">K</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="kelvin-input">Kelvin Temperature</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="kelvin-input" class="temperature-input" placeholder="273.15" value="273.15" step="0.1">
+                        <span class="unit-display">K</span>
+                    </div>
+                </div>
+                <div class="temperature-info">
+                    <p><span class="info-highlight">Absolute zero:</span> 0 K</p>
+                    <p><span class="info-highlight">Water freezes:</span> 273.15 K</p>
+                    <p><span class="info-highlight">Water boils:</span> 373.15 K</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="visualization">
+            <h3>Temperature Scale Visualization</h3>
+            <div class="thermometer">
+                <div class="thermometer-fill" id="thermometer-fill"></div>
+            </div>
+            <div class="scale-markers">
+                <span>-273°C</span>
+                <span>0°C</span>
+                <span>100°C</span>
+                <span>1000°C</span>
+            </div>
+            
+            <div class="comparison">
+                <div class="comparison-item">
+                    <div class="comparison-value" id="celsius-display">0°C</div>
+                    <div class="comparison-label">Celsius</div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-value" id="fahrenheit-display">32°F</div>
+                    <div class="comparison-label">Fahrenheit</div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-value" id="kelvin-display">273.15K</div>
+                    <div class="comparison-label">Kelvin</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Temperature Converter &copy; 2023 | Made with <i class="fas fa-heart" style="color:#ff3838;"></i> using HTML, CSS & JavaScript</p>
+            <p>Conversion formulas: °F = (°C × 9/5) + 32 | K = °C + 273.15</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const celsiusInput = document.getElementById('celsius-input');
+        const fahrenheitInput = document.getElementById('fahrenheit-input');
+        const kelvinInput = document.getElementById('kelvin-input');
+        const celsiusDisplay = document.getElementById('celsius-display');
+        const fahrenheitDisplay = document.getElementById('fahrenheit-display');
+        const kelvinDisplay = document.getElementById('kelvin-display');
+        const thermometerFill = document.getElementById('thermometer-fill');
+        const temperatureCards = document.querySelectorAll('.temperature-card');
+        
+        // Conversion formulas
+        function celsiusToFahrenheit(celsius) {
+            return (celsius * 9/5) + 32;
+        }
+        
+        function celsiusToKelvin(celsius) {
+            return celsius + 273.15;
+        }
+        
+        function fahrenheitToCelsius(fahrenheit) {
+            return (fahrenheit - 32) * 5/9;
+        }
+        
+        function fahrenheitToKelvin(fahrenheit) {
+            return (fahrenheit - 32) * 5/9 + 273.15;
+        }
+        
+        function kelvinToCelsius(kelvin) {
+            return kelvin - 273.15;
+        }
+        
+        function kelvinToFahrenheit(kelvin) {
+            return (kelvin - 273.15) * 9/5 + 32;
+        }
+        
+        // Update thermometer visualization
+        function updateThermometer(celsius) {
+            // Normalize temperature for visualization (from -273°C to 1000°C)
+            const minTemp = -273;
+            const maxTemp = 1000;
+            
+            // Clamp temperature within reasonable bounds
+            const clampedTemp = Math.max(minTemp, Math.min(celsius, maxTemp));
+            
+            // Calculate fill percentage (0% to 100%)
+            const fillPercentage = ((clampedTemp - minTemp) / (maxTemp - minTemp)) * 100;
+            
+            // Update thermometer fill width
+            thermometerFill.style.width = `${fillPercentage}%`;
+            
+            // Change fill color based on temperature
+            if (celsius < 0) {
+                thermometerFill.style.backgroundColor = '#4a69bd';
+            } else if (celsius < 20) {
+                thermometerFill.style.backgroundColor = '#32ff7e';
+            } else if (celsius < 40) {
+                thermometerFill.style.backgroundColor = '#ff9f1a';
+            } else {
+                thermometerFill.style.backgroundColor = '#ff3838';
+            }
+        }
+        
+        // Update all temperature displays
+        function updateTemperatures(celsius, source) {
+            // Calculate conversions
+            const fahrenheit = celsiusToFahrenheit(celsius);
+            const kelvin = celsiusToKelvin(celsius);
+            
+            // Update input fields if they're not the source of the change
+            if (source !== 'celsius') {
+                celsiusInput.value = parseFloat(celsius.toFixed(2));
+            }
+            if (source !== 'fahrenheit') {
+                fahrenheitInput.value = parseFloat(fahrenheit.toFixed(2));
+            }
+            if (source !== 'kelvin') {
+                kelvinInput.value = parseFloat(kelvin.toFixed(2));
+            }
+            
+            // Update comparison display
+            celsiusDisplay.textContent = `${celsius.toFixed(1)}°C`;
+            fahrenheitDisplay.textContent = `${fahrenheit.toFixed(1)}°F`;
+            kelvinDisplay.textContent = `${kelvin.toFixed(1)}K`;
+            
+            // Update thermometer visualization
+            updateThermometer(celsius);
+            
+            // Update active card
+            updateActiveCard(source);
+        }
+        
+        // Update active card styling
+        function updateActiveCard(activeUnit) {
+            temperatureCards.forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            if (activeUnit === 'celsius') {
+                document.querySelector('.celsius').classList.add('active');
+            } else if (activeUnit === 'fahrenheit') {
+                document.querySelector('.fahrenheit').classList.add('active');
+            } else if (activeUnit === 'kelvin') {
+                document.querySelector('.kelvin').classList.add('active');
+            }
+        }
+        
+        // Event Listeners
+        celsiusInput.addEventListener('input', () => {
+            const celsius = parseFloat(celsiusInput.value) || 0;
+            updateTemperatures(celsius, 'celsius');
+        });
+        
+        fahrenheitInput.addEventListener('input', () => {
+            const fahrenheit = parseFloat(fahrenheitInput.value) || 32;
+            const celsius = fahrenheitToCelsius(fahrenheit);
+            updateTemperatures(celsius, 'fahrenheit');
+        });
+        
+        kelvinInput.addEventListener('input', () => {
+            const kelvin = parseFloat(kelvinInput.value) || 273.15;
+            const celsius = kelvinToCelsius(kelvin);
+            updateTemperatures(celsius, 'kelvin');
+        });
+        
+        // Add click events to cards to focus the input
+        temperatureCards.forEach(card => {
+            card.addEventListener('click', function() {
+                const unit = this.classList.contains('celsius') ? 'celsius' : 
+                            this.classList.contains('fahrenheit') ? 'fahrenheit' : 'kelvin';
+                
+                if (unit === 'celsius') {
+                    celsiusInput.focus();
+                    celsiusInput.select();
+                } else if (unit === 'fahrenheit') {
+                    fahrenheitInput.focus();
+                    fahrenheitInput.select();
+                } else {
+                    kelvinInput.focus();
+                    kelvinInput.select();
+                }
+            });
+        });
+        
+        // Initialize with default values
+        updateTemperatures(0, 'celsius');
+        
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Focus Celsius input on 'C' key
+            if (e.key === 'c' || e.key === 'C') {
+                celsiusInput.focus();
+                celsiusInput.select();
+                e.preventDefault();
+            }
+            // Focus Fahrenheit input on 'F' key
+            if (e.key === 'f' || e.key === 'F') {
+                fahrenheitInput.focus();
+                fahrenheitInput.select();
+                e.preventDefault();
+            }
+            // Focus Kelvin input on 'K' key
+            if (e.key === 'k' || e.key === 'K') {
+                kelvinInput.focus();
+                kelvinInput.select();
+                e.preventDefault();
+            }
+            // Reset to 0 Celsius on 'R' key
+            if (e.key === 'r' || e.key === 'R') {
+                updateTemperatures(0, 'celsius');
+                e.preventDefault();
+            }
+        });
+        
+        // Add some interesting temperature presets
+        function setTemperaturePreset(preset) {
+            let celsiusValue;
+            
+            switch(preset) {
+                case 'absolute-zero':
+                    celsiusValue = -273.15;
+                    break;
+                case 'freezing':
+                    celsiusValue = 0;
+                    break;
+                case 'room':
+                    celsiusValue = 22;
+                    break;
+                case 'body':
+                    celsiusValue = 37;
+                    break;
+                case 'boiling':
+                    celsiusValue = 100;
+                    break;
+                case 'sun-surface':
+                    celsiusValue = 5500;
+                    break;
+            }
+            
+            updateTemperatures(celsiusValue, 'celsius');
+        }
+        
+        // Add preset buttons dynamically
+        const presetContainer = document.createElement('div');
+        presetContainer.className = 'preset-container';
+        presetContainer.style.display = 'flex';
+        presetContainer.style.justifyContent = 'center';
+        presetContainer.style.flexWrap = 'wrap';
+        presetContainer.style.gap = '10px';
+        presetContainer.style.marginTop = '20px';
+        
+        const presets = [
+            {id: 'absolute-zero', label: 'Absolute Zero', color: '#4a69bd'},
+            {id: 'freezing', label: 'Water Freezes', color: '#32ff7e'},
+            {id: 'room', label: 'Room Temp', color: '#ff9f1a'},
+            {id: 'body', label: 'Body Temp', color: '#ff6b6b'},
+            {id: 'boiling', label: 'Water Boils', color: '#ff3838'}
+        ];
+        
+        presets.forEach(preset => {
+            const button = document.createElement('button');
+            button.textContent = preset.label;
+            button.style.backgroundColor = preset.color;
+            button.style.color = 'white';
+            button.style.border = 'none';
+            button.style.padding = '10px 15px';
+            button.style.borderRadius = '5px';
+            button.style.cursor = 'pointer';
+            button.style.fontWeight = '600';
+            button.style.transition = 'transform 0.2s';
+            
+            button.addEventListener('mouseenter', () => {
+                button.style.transform = 'translateY(-2px)';
+            });
+            
+            button.addEventListener('mouseleave', () => {
+                button.style.transform = 'translateY(0)';
+            });
+            
+            button.addEventListener('click', () => {
+                setTemperaturePreset(preset.id);
+            });
+            
+            presetContainer.appendChild(button);
+        });
+        
+        document.querySelector('.visualization').appendChild(presetContainer);
+    </script>
+</body>
+</html>
